@@ -1,4 +1,4 @@
-option(USE_MPI    "Enable distributed parallelism via OpenMPI" OFF)
+option(USE_MPI    "Enable distributed parallelism via OpenMPI"  OFF)
 option(USE_OPENMP "Enable shared-memory parallelism via OpenMP" OFF)
 
 if(USE_MPI)

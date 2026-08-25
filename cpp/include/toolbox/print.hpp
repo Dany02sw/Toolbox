@@ -29,8 +29,10 @@ namespace toolbox {
     */
     template <typename... Args>
     void print(Args&&... args) {
-        static_assert((detail::is_streamable<Args>::value && ...),
-                    "toolbox::print: every argument must support operator<<(std::ostream&, T)");
+        static_assert(
+            (detail::is_streamable<Args>::value && ...),
+            "toolbox::print: every argument must support operator<<(std::ostream&, T)"
+        );
         std::size_t i = 0;
         ((std::cout << args << (++i < sizeof...(Args) ? " " : "")), ...);
         std::cout << "\n";
