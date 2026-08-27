@@ -13,9 +13,9 @@
 #include <unordered_map>
 #include <vector>
 
-#include <toolbox/alias.hpp>
+#include <mbc/alias.hpp>
 
-namespace toolbox {
+namespace mbc::bench::utils {
 
     /**
      * @brief Online aggregate statistics (Welford's algorithm) for a single named section.
@@ -79,6 +79,21 @@ namespace toolbox {
                 return std::forward<F>(function)();
             }
 
+            /**
+             * @brief Times a callable over multiple repetitions, accumulating elapsed
+             * time under a section name so that mean/stddev/min/max become meaningful.
+             * @param name Section identifier; repeated calls with the same name accumulate.
+             * @param number_of_calls How many times to invoke function(), each timed separately.
+             * @param function Callable to invoke and time on each repetition.
+             */
+            template <typename F>
+            void measureRepeatedTimes(std::string_view name, std::size_t number_of_calls, F&& function) {
+                for(std::size_t i = 0; i < number_of_calls; ++i) {
+                    Scoped timer(*this, name);
+                    function();
+                }
+            }
+
             /// @brief RAII guard: adds the elapsed wall-clock time to `name` on destruction.
             class Scoped {
                 public:
@@ -113,31 +128,38 @@ namespace toolbox {
                 const Real grand_total = std::accumulate(entries.begin(), entries.end(), Real(0),
                     [](Real acc, const auto& e) { return acc + e.second.total; });
 
-                os << std::left  << std::setw(24) << "Section"
-                   << std::right << std::setw(10) << "Calls"
-                   << std::setw(12) << "Total(s)"
-                   << std::setw(9)  << "%"
-                   << std::setw(12) << "Mean(s)"
-                   << std::setw(12) << "Stddev(s)"
-                   << std::setw(12) << "Min(s)"
-                   << std::setw(12) << "Max(s)" << '\n';
+                // Size the name column to the longest section name, otherwise long identifiers
+                // overflow the fixed width and shift every following column out of alignment.
+                std::size_t name_width = std::string_view("Section").size();
+                for(const auto& [name, s] : entries)
+                    name_width = std::max(name_width, name.size());
+                name_width += 2;
+
+                os << std::left  << std::setw(static_cast<int>(name_width)) << "Section"
+                << std::right << std::setw(10) << "Calls"
+                << std::setw(12) << "Total(s)"
+                << std::setw(9)  << "%"
+                << std::setw(12) << "Mean(s)"
+                << std::setw(12) << "Stddev(s)"
+                << std::setw(12) << "Min(s)"
+                << std::setw(12) << "Max(s)" << '\n';
 
                 for(const auto& [name, s] : entries) {
-                    os << std::left  << std::setw(24) << name
-                       << std::right << std::setw(10) << s.calls
-                       << std::setw(12) << std::fixed << std::setprecision(4) << s.total
-                       << std::setw(8)  << std::setprecision(1)
-                       << (grand_total > 0 ? 100.0 * s.total / grand_total : 0.0) << '%'
-                       << std::setw(12) << std::setprecision(6) << s.mean()
-                       << std::setw(12) << s.stddev()
-                       << std::setw(12) << s.min
-                       << std::setw(12) << s.max << '\n';
+                    os << std::left  << std::setw(static_cast<int>(name_width)) << name
+                    << std::right << std::setw(10) << s.calls
+                    << std::setw(12) << std::fixed << std::setprecision(4) << s.total
+                    << std::setw(8)  << std::setprecision(1)
+                    << (grand_total > 0 ? 100.0 * s.total / grand_total : 0.0) << '%'
+                    << std::setw(12) << std::setprecision(6) << s.mean()
+                    << std::setw(12) << s.stddev()
+                    << std::setw(12) << s.min
+                    << std::setw(12) << s.max << '\n';
                 }
 
                 os << "\nBottleneck: " << entries.front().first << " ("
-                   << std::setprecision(1) << std::fixed
-                   << (grand_total > 0 ? 100.0 * entries.front().second.total / grand_total : 0.0)
-                   << "% of total)\n";
+                << std::setprecision(1) << std::fixed
+                << (grand_total > 0 ? 100.0 * entries.front().second.total / grand_total : 0.0)
+                << "% of total)\n";
             }
 
             /// @brief Clears all accumulated statistics.
@@ -149,4 +171,4 @@ namespace toolbox {
             void record(const std::string& name, Real elapsed) { stats[name].add(elapsed); }
     };
 
-} // namespace toolbox
+} // namespace mbc::bench::utils
