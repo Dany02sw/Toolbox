@@ -41,6 +41,7 @@ Makefile
 
 # clangd settings
 *.clangd
+*compile_commands.json
 
 # ==========================================
 # Python artifacts

@@ -3,7 +3,7 @@
 #include <toolbox/exceptions.hpp>
 #include <toolbox/print.hpp>
 #include <toolbox/math.hpp>
-#include <toolbox/profiler.hpp>
+//#include <toolbox/profiler.hpp>
 
 void foo() {
     throw toolbox::NotImplemented();
@@ -22,9 +22,9 @@ auto main() -> int {
         " as well as the frac function frac(22/7) = ", toolbox::frac<long double>(22, 7)
     );
 
-    toolbox::Profiler profiler;
-    profiler.measure("doSomeOperation", []() { doSomeOperations(); });
-    profiler.report();
+    // toolbox::Profiler profiler;
+    // profiler.measure("doSomeOperation", []() { doSomeOperations(); });
+    // profiler.report();
 
     try {
         foo();
