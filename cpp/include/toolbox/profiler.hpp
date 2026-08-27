@@ -13,9 +13,7 @@
 #include <unordered_map>
 #include <vector>
 
-#include <mbc/alias.hpp>
-
-namespace mbc::bench::utils {
+namespace toolbox {
 
     /**
      * @brief Online aggregate statistics (Welford's algorithm) for a single named section.
@@ -171,4 +169,4 @@ namespace mbc::bench::utils {
             void record(const std::string& name, Real elapsed) { stats[name].add(elapsed); }
     };
 
-} // namespace mbc::bench::utils
+} // namespace toolbox
