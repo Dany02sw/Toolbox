@@ -13,7 +13,6 @@ endif()
 
 # ─── Testing ───────────────────────────────────────────────────────────────────
 if(TOOLBOX_CPP_BUILD_TESTING)
-    enable_testing()
     list(APPEND CMAKE_MODULE_PATH ${Catch2_SOURCE_DIR}/extras)
     include(Catch)
     add_subdirectory(test)

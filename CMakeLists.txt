@@ -31,6 +31,13 @@ endif()
 include(cmake/CPM.cmake)
 include(cmake/Dependencies.cmake)
 
+
+# ─── Test ─────────────────────────────────────────────────────────────────────
+if(TOOLBOX_CPP_BUILD_TESTING)
+    enable_testing()
+endif()
+
+
 # ─── Subdirectories ───────────────────────────────────────────────────────────
 if(TOOLBOX_BUILD_CPP)
     add_subdirectory(cpp)
