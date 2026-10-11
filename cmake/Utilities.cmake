@@ -56,3 +56,21 @@ function(toolbox_add_google_benchmark target_name prefix_folder src_rel)
     toolbox_add_executable(${target_name} ${prefix_folder} ${src_rel} ${ARGN})
     target_link_libraries(${target_name} PRIVATE benchmark::benchmark_main)
 endfunction()
+
+
+# ------------------------------------------------------------------------
+# Simulation executable: a self-contained folder directly under simulations/
+# with its own main.cpp, called from that folder's own CMakeLists.txt.
+# Excluded from the default build — simulations run on demand, not as part
+# of the regular build/test loop.
+# ------------------------------------------------------------------------
+function(toolbox_add_simulation target_name)
+    add_executable(${target_name} EXCLUDE_FROM_ALL ${CMAKE_CURRENT_SOURCE_DIR}/main.cpp)
+
+    if(ARGC GREATER 1)
+        target_link_libraries(${target_name} PRIVATE ${ARGN})
+    endif()
+
+    toolbox_target_common_flags(${target_name})
+    toolbox_link_parallelism(${target_name})
+endfunction()
