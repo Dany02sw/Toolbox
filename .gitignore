@@ -38,6 +38,8 @@ cmake_install.cmake
 CMakeScripts/
 Makefile
 *.cbp
+lib/
+.cache/
 
 # clangd settings
 *.clangd

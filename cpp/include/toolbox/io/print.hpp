@@ -4,7 +4,7 @@
 #include <iostream>
 #include <type_traits>
 
-namespace toolbox {
+namespace toolbox::io {
 
     namespace detail {
 
@@ -38,4 +38,4 @@ namespace toolbox {
         std::cout << "\n";
     }
 
-} // namespace toolbox
+} // namespace toolbox::io

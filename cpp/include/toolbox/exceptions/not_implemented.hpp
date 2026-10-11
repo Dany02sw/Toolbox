@@ -4,10 +4,10 @@
 #include <string>
 #include <stdexcept>
 
-namespace toolbox {
+namespace toolbox::except {
     
     /**
-    * Exception thrown by function stubs that are declared but not yet
+    * @brief Exception thrown by function stubs that are declared but not yet
     * implemented. Captures the caller's source location automatically to
     * produce a precise error message without passing __FUNCTION__ by hand.
     */
@@ -26,4 +26,4 @@ namespace toolbox {
             }
     };
 
-} // namespace toolbox
+} // namespace toolbox::except

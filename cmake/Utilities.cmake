@@ -35,3 +35,24 @@ function(toolbox_print_summary)
     message(STATUS "Binaries   : ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}")
     message(STATUS "───────────────────────────────")
 endfunction()
+
+
+# ------------------------------------------------------------------------
+# Catch2 test target: builds + registers via catch_discover_tests.
+# Requires Catch2 to already be fetched by the consumer.
+# ------------------------------------------------------------------------
+function(toolbox_add_test target_name prefix_folder src_rel)
+    toolbox_add_executable(${target_name} ${prefix_folder} ${src_rel} ${ARGN})
+    target_link_libraries(${target_name} PRIVATE Catch2::Catch2WithMain)
+    catch_discover_tests(${target_name})
+endfunction()
+
+
+# ------------------------------------------------------------------------
+# Google Benchmark target: BENCHMARK(...) macros, links benchmark_main.
+# Requires Google Benchmark to already be fetched by the consumer.
+# ------------------------------------------------------------------------
+function(toolbox_add_google_benchmark target_name prefix_folder src_rel)
+    toolbox_add_executable(${target_name} ${prefix_folder} ${src_rel} ${ARGN})
+    target_link_libraries(${target_name} PRIVATE benchmark::benchmark_main)
+endfunction()

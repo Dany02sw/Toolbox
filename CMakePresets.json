@@ -1,52 +1,5 @@
 {
-  "version": 3,
-  "cmakeMinimumRequired": {
-    "major": 3,
-    "minor": 25,
-    "patch": 0
-  },
-  "configurePresets": [
-    {
-      "name": "base",
-      "hidden": true,
-      "generator": "Ninja",
-      "binaryDir": "${sourceDir}/build/${presetName}",
-      "cacheVariables": {
-        "CMAKE_CXX_COMPILER": "C:/msys64/ucrt64/bin/g++.exe",
-        "CMAKE_C_COMPILER": "C:/msys64/ucrt64/bin/gcc.exe"
-      }
-    },
-    {
-      "name": "debug",
-      "inherits": "base",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug",
-        "TOOLBOX_BUILD_APPS": "ON",
-        "TOOLBOX_BUILD_CPP": "ON"
-      }
-    },
-    {
-      "name": "release",
-      "inherits": "base",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Release",
-        "TOOLBOX_BUILD_APPS": "ON",
-        "TOOLBOX_BUILD_CPP": "ON"
-      }
-    },
-    {
-      "name": "release-soft",
-      "inherits": "base",
-      "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "ReleaseSoft",
-        "TOOLBOX_BUILD_APPS": "ON",
-        "TOOLBOX_BUILD_CPP": "ON"
-      }
-    }
-  ],
-  "buildPresets": [
-    { "name": "debug", "configurePreset": "debug" },
-    { "name": "release", "configurePreset": "release" },
-    { "name": "release-soft", "configurePreset": "release-soft" }
-  ]
+    "version": 6,
+    "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+    "include": ["cmake/presets/shared.json"]
 }

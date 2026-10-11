@@ -11,7 +11,10 @@ if(TOOLBOX_ENABLE_PARALLELISM)
     toolbox_link_parallelism(toolbox)
 endif()
 
-# ─── Demo Application ──────────────────────────────────────────────────────────
-if(TOOLBOX_BUILD_APPS)
-    toolbox_add_executable(toolbox_app cpp main.cpp toolbox)
+# ─── Testing ───────────────────────────────────────────────────────────────────
+if(TOOLBOX_CPP_BUILD_TESTING)
+    enable_testing()
+    list(APPEND CMAKE_MODULE_PATH ${Catch2_SOURCE_DIR}/extras)
+    include(Catch)
+    add_subdirectory(test)
 endif()

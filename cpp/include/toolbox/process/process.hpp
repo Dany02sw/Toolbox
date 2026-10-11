@@ -10,7 +10,7 @@
 #include <sys/wait.h>
 #endif
 
-namespace toolbox {
+namespace toolbox::process {
 
     namespace detail {
 
@@ -46,11 +46,12 @@ namespace toolbox {
             cmd << " \"" << a << "\"";
         }
         const int raw_status = std::system(cmd.str().c_str());
-        const int exit_code = detail::exit_code_from_system_status(raw_status);
+        const int exit_code  = detail::exit_code_from_system_status(raw_status);
         if (exit_code != 0) {
-            throw std::runtime_error("toolbox::call_external_tool: '" + cmd.str() +
-                                    "' exited with code " + std::to_string(exit_code));
+            throw std::runtime_error(
+                "toolbox::call_external_tool: '" + cmd.str() + "' exited with code " + std::to_string(exit_code)
+            );
         }
     }
 
-} // namespace toolbox
+} // namespace toolbox::process
