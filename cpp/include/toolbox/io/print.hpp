@@ -4,7 +4,7 @@
 #include <iostream>
 #include <type_traits>
 
-namespace toolbox::io {
+namespace tbx::io {
 
     namespace detail {
 
@@ -31,11 +31,11 @@ namespace toolbox::io {
     void print(Args&&... args) {
         static_assert(
             (detail::is_streamable<Args>::value && ...),
-            "toolbox::print: every argument must support operator<<(std::ostream&, T)"
+            "tbx::print: every argument must support operator<<(std::ostream&, T)"
         );
         std::size_t i = 0;
         ((std::cout << args << (++i < sizeof...(Args) ? " " : "")), ...);
         std::cout << "\n";
     }
 
-} // namespace toolbox::io
+} // namespace tbx::io

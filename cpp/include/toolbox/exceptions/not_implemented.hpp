@@ -4,7 +4,7 @@
 #include <string>
 #include <stdexcept>
 
-namespace toolbox::except {
+namespace tbx::except {
     
     /**
     * @brief Exception thrown by function stubs that are declared but not yet
@@ -26,4 +26,4 @@ namespace toolbox::except {
             }
     };
 
-} // namespace toolbox::except
+} // namespace tbx::except
