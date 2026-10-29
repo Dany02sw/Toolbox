@@ -3,3 +3,4 @@ function(toolbox_cpp_add_test name src_rel)
 endfunction()
 
 toolbox_cpp_add_test(not_implemented exceptions/not_implemented.cpp)
+toolbox_cpp_add_test(sum             linalg/sum.cpp)

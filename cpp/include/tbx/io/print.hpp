@@ -1,6 +1,5 @@
 #pragma once
 
-#include <cstddef>
 #include <iostream>
 #include <type_traits>
 
@@ -9,10 +8,10 @@ namespace tbx::io {
     namespace detail {
 
         template <typename T, typename = void>
-        struct is_streamable : std::false_type {};
+        struct IsStreamable : std::false_type {};
 
         template <typename T>
-        struct is_streamable<T, std::void_t<decltype(std::declval<std::ostream&>() << std::declval<T>())>>
+        struct IsStreamable<T, std::void_t<decltype(std::declval<std::ostream&>() << std::declval<T>())>>
             : std::true_type {};
 
     } // namespace detail
@@ -30,11 +29,10 @@ namespace tbx::io {
     template <typename... Args>
     void print(Args&&... args) {
         static_assert(
-            (detail::is_streamable<Args>::value && ...),
+            (detail::IsStreamable<Args>::value && ...),
             "tbx::print: every argument must support operator<<(std::ostream&, T)"
         );
-        std::size_t i = 0;
-        ((std::cout << args << (++i < sizeof...(Args) ? " " : "")), ...);
+        (std::cout << ... << std::forward<Args>(args));
         std::cout << "\n";
     }
 
