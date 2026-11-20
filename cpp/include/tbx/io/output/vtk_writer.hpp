@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <concepts>
 #include <cstddef>
@@ -12,8 +13,7 @@
 #include <tbx/concepts/phys/dimension.hpp>
 #include <tbx/io/output/field_view.hpp>
 #include <tbx/io/output/detail/grid_3d.hpp>
-
-
+#include <tbx/io/output/detail/array_descriptor.hpp>
 
 namespace tbx::io {
 
@@ -25,95 +25,86 @@ namespace tbx::io {
     template <std::size_t D, std::floating_point Scalar = double>
         requires concepts::phys::Dimension<D>
     class VTKWriter {
-
         public:
             explicit VTKWriter(
                 const std::array<std::size_t, D>& points,
                 const std::array<Scalar, D>&      spacing,
                 const std::array<Scalar, D>&      origin = {}
             ) noexcept :
-                grid_3d_{points, spacing, origin},
-                total_grid_num_points_{linalg::reduction<linalg::ProductOp>(points)} {}
+                grid_3d_{points, spacing, origin} {}
 
             void write(const std::filesystem::path& file, const std::vector<FieldView<Scalar>>& fields) const {
-                struct ArrayDesc {
-                    const FieldView<Scalar>* field;
-                    std::size_t num_components_out; // 3 for a Vector, regardless of D
-                    std::size_t bytes;
-                    std::size_t offset;
-                };
-
-                std::vector<ArrayDesc> descs;
-                descs.reserve(fields.size());
-                std::size_t running_offset = 0;
-                for (auto& f : fields) {
-                    const std::size_t comps = (f.kind == FieldKind::Vector) ? 3 : f.num_components;
-                    const std::size_t bytes = total_grid_num_points_ * comps * sizeof(Scalar);
-                    descs.push_back({&f, comps, bytes, running_offset});
-                    running_offset += sizeof(std::uint32_t) + bytes; // size prefix + payload
-                }
-
-                const FieldView<Scalar>* scalars_attr = nullptr;
-                const FieldView<Scalar>* vectors_attr = nullptr;
-                for (auto& f : fields) {
-                    if (f.kind == FieldKind::Scalar && !scalars_attr) scalars_attr = &f;
-                    if (f.kind == FieldKind::Vector && !vectors_attr) vectors_attr = &f;
-                }
+                const std::vector<detail::ArrayDescriptor<Scalar>> descriptors =
+                    detail::computeArrayDescriptors(fields, grid_3d_.totNumPoints());
 
                 std::ofstream out(file, std::ios::binary | std::ios::trunc);
                 if (!out) throw std::runtime_error("VTKWriter: cannot open " + file.string());
                 out.precision(12);
 
+                writeHeader(out, descriptors);
+                writeAppendedData(out, descriptors);
+            }
+
+        private:
+            detail::Grid3D<Scalar>      grid_3d_;
+            mutable std::vector<Scalar> pad_buffer_;
+
+            void writeHeader(std::ofstream& out, const std::vector<detail::ArrayDescriptor<Scalar>>& descriptors) const {
+                const FieldView<Scalar>* scalars_attr = detail::firstFieldOfKind(descriptors, FieldKind::Scalar);
+                const FieldView<Scalar>* vectors_attr = detail::firstFieldOfKind(descriptors, FieldKind::Vector);
+
                 out << "<?xml version=\"1.0\"?>\n"
                     << "<VTKFile type=\"ImageData\" version=\"1.0\" byte_order=\"LittleEndian\" header_type=\"UInt32\">\n"
-                    << "  <ImageData WholeExtent=\"0 " << grid_3d_.extent[0] << " 0 " << grid_3d_.extent[1] << " 0 " << grid_3d_.extent[2] << "\""
-                    << " Origin=\"" << grid_3d_.origin[0] << " " << grid_3d_.origin[1] << " " << grid_3d_.origin[2] << "\""
-                    << " Spacing=\"" << grid_3d_.spacing[0] << " " << grid_3d_.spacing[1] << " " << grid_3d_.spacing[2] << "\">\n"
-                    << "    <Piece Extent=\"0 " << grid_3d_.extent[0] << " 0 " << grid_3d_.extent[1] << " 0 " << grid_3d_.extent[2] << "\">\n"
+                    << "  <ImageData WholeExtent=\"0 " << grid_3d_.extent(0) << " 0 " << grid_3d_.extent(1) << " 0 " << grid_3d_.extent(2) << "\""
+                    << " Origin=\""  << grid_3d_.origin(0)  << " " << grid_3d_.origin(1)  << " " << grid_3d_.origin(2)  << "\""
+                    << " Spacing=\"" << grid_3d_.spacing(0) << " " << grid_3d_.spacing(1) << " " << grid_3d_.spacing(2) << "\">\n"
+                    << "    <Piece Extent=\"0 " << grid_3d_.extent(0) << " 0 " << grid_3d_.extent(1) << " 0 " << grid_3d_.extent(2) << "\">\n"
                     << "      <PointData";
                 if (scalars_attr) out << " Scalars=\"" << scalars_attr->name << "\"";
                 if (vectors_attr) out << " Vectors=\"" << vectors_attr->name << "\"";
                 out << ">\n";
 
-                for (auto& d : descs) {
+                for (const detail::ArrayDescriptor<Scalar>& desc : descriptors)
                     out << "        <DataArray type=\"" << VTKTypeName<Scalar>::value << "\""
-                        << " Name=\"" << d.field->name << "\""
-                        << " NumberOfComponents=\"" << d.num_components_out << "\""
-                        << " format=\"appended\" offset=\"" << d.offset << "\"/>\n";
-                }
+                        << " Name=\"" << desc.field->name << "\""
+                        << " NumberOfComponents=\"" << desc.num_components_out << "\""
+                        << " format=\"appended\" offset=\"" << desc.offset << "\"/>\n";
 
                 out << "      </PointData>\n"
                     << "    </Piece>\n"
                     << "  </ImageData>\n"
                     << "  <AppendedData encoding=\"raw\">\n_";
+            }
 
-                for (auto& d : descs) {
-                    const std::uint32_t nbytes = static_cast<std::uint32_t>(d.bytes);
-                    out.write(reinterpret_cast<const char*>(&nbytes), sizeof(nbytes));
-
-                    if (d.field->kind == FieldKind::Vector) {
-                        if constexpr (D != 3) {
-                            std::vector<Scalar> padded(total_grid_num_points_ * 3, Scalar{0});
-                            for (std::size_t p = 0; p < total_grid_num_points_; ++p)
-                                for (std::size_t c = 0; c < D; ++c)
-                                    padded[p * 3 + c] = d.field->data[p * D + c];
-                            out.write(reinterpret_cast<const char*>(padded.data()), d.bytes);
-                        } else {
-                            out.write(reinterpret_cast<const char*>(d.field->data), d.bytes);
-                        }
-                    } else {
-                        out.write(reinterpret_cast<const char*>(d.field->data), d.bytes);
-                    }
-                }
+            void writeAppendedData(std::ofstream& out, const std::vector<detail::ArrayDescriptor<Scalar>>& descriptors) const {
+                for (const detail::ArrayDescriptor<Scalar>& desc : descriptors)
+                    writeArray(out, desc);
 
                 out << "\n  </AppendedData>\n"
                     << "</VTKFile>\n";
             }
 
-        private:
-            const detail::Grid3D<Scalar> grid_3d_;
-            const std::size_t total_grid_num_points_;
+            void writeArray(std::ofstream& out, const detail::ArrayDescriptor<Scalar>& desc) const {
+                const std::uint32_t nbytes = static_cast<std::uint32_t>(desc.bytes);
+                out.write(reinterpret_cast<const char*>(&nbytes), sizeof(nbytes));
 
+                const FieldView<Scalar>& field = *desc.field;
+                if (field.kind == FieldKind::Vector && field.num_components != desc.num_components_out)
+                    out.write(reinterpret_cast<const char*>(computePaddedField(field).data()), desc.bytes);
+                else
+                    out.write(reinterpret_cast<const char*>(field.data), desc.bytes);
+            }
+
+            // Expands a Vector field with fewer than 3 physical components to 3, zero-filling the
+            // rest (ParaView needs exactly 3 components to draw glyphs). pad_buffer_ is reused across
+            // fields and frames, so this costs a fresh allocation only the first time it is needed.
+            [[nodiscard]] const std::vector<Scalar>& computePaddedField(const FieldView<Scalar>& field) const {
+                const std::size_t n_copy = std::min<std::size_t>(field.num_components, 3);
+                pad_buffer_.assign(field.num_points * 3, Scalar{0});
+                for (std::size_t p = 0; p < field.num_points; ++p)
+                    std::copy_n(field.data + p * field.num_components, n_copy, pad_buffer_.begin() + p * 3);
+                return pad_buffer_;
+            }
     };
 
 } // namespace tbx::io
