@@ -21,4 +21,9 @@ namespace tbx::linalg {
         return transformReduce<SquareOp, SumOp>(a);
     }
 
+    template<concepts::Arithmetic A>
+    [[nodiscard]] constexpr auto normL2Squared(A a) noexcept {
+        return transformReduce<SquareOp, SumOp>(a);
+    }
+
 } // namespace tbx::linalg

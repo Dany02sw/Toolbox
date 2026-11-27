@@ -1,5 +1,5 @@
 # --- Catch2 (testing framework) ------------------------------------------------
-if(TOOLBOX_CPP_BUILD_TESTING)
+if(TOOLBOX_BUILD_TESTING)
     CPMAddPackage(
         NAME Catch2
         GITHUB_REPOSITORY catchorg/Catch2

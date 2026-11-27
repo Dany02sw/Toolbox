@@ -12,15 +12,6 @@ namespace tbx::linalg::detail {
         requires(A a, B b) {
             { Op::apply(a, b) } noexcept;
         };
-        
-
-    template <typename Op, typename T>
-    concept ReductionOperator =
-        BinaryOperator<Op, T, T> &&
-        requires (T a, T b) {
-            { Op::apply(a, b) }            noexcept -> std::convertible_to<T>;
-            { Op::template identity<T>() } noexcept -> std::same_as<T>;
-        };
 
     
     template <typename Op, typename T> 

@@ -21,4 +21,9 @@ namespace tbx::linalg {
         return transformReduce<AbsOp, MaxOp>(a);
     }
 
+    template<concepts::Arithmetic A>
+    [[nodiscard]] constexpr auto normLInf(A a) noexcept {
+        return transformReduce<AbsOp, MaxOp>(a);
+    }
+
 } // namespace tbx::linalg

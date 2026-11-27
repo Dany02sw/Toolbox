@@ -29,4 +29,24 @@ namespace tbx::linalg {
         return detail::elementwiseCore<SubtractionOp>(a, b);
     }
 
+
+    template <typename A, typename B, std::size_t N>
+    [[nodiscard]] constexpr auto operator-(A a, std::span<const B, N> b) noexcept {
+        return detail::elementwiseCore<SubtractionOp>(a, b);
+    }
+    template <typename A, typename B, std::size_t N>
+    [[nodiscard]] constexpr auto operator-(A a, const std::array<B, N>& b) noexcept {
+        return detail::elementwiseCore<SubtractionOp>(a, b);
+    }
+
+
+    template <typename A, std::size_t N>
+    [[nodiscard]] constexpr auto operator-(std::span<const A, N> a) noexcept {
+        return detail::elementwiseCore<SubtractionOp>(A(0), a);
+    }
+    template <typename A, std::size_t N>
+    [[nodiscard]] constexpr auto operator-(const std::array<A, N>& a) noexcept {
+        return detail::elementwiseCore<SubtractionOp>(A(0), a);
+    }
+    
 } // namespace tbx::linalg

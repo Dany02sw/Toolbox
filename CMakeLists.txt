@@ -2,10 +2,8 @@ cmake_minimum_required(VERSION 3.25)
 project(Toolbox CXX)
 
 # ─── Options ─────────────────────────────────────────────────────────────────
-option(TOOLBOX_BUILD_APPS         "Build demo applications"      ${PROJECT_IS_TOP_LEVEL})
-option(TOOLBOX_BUILD_CPP          "Build C++ toolbox library"    ON)
 option(TOOLBOX_ENABLE_PARALLELISM "Enable MPI/OpenMP support"    OFF)
-option(TOOLBOX_CPP_BUILD_TESTING  "Build Toolbox C++ test suite" ${PROJECT_IS_TOP_LEVEL})
+option(TOOLBOX_BUILD_TESTING      "Build Toolbox C++ test suite" ${PROJECT_IS_TOP_LEVEL})
 
 # ─── CMake Modules Export ─────────────────────────────────────────────────────
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
@@ -32,13 +30,27 @@ include(cmake/CPM.cmake)
 include(cmake/Dependencies.cmake)
 
 
-# ─── Test ─────────────────────────────────────────────────────────────────────
-if(TOOLBOX_CPP_BUILD_TESTING)
-    enable_testing()
+# ─── Core Library ─────────────────────────────────────────────────────────────
+add_library(toolbox INTERFACE)
+
+target_include_directories(toolbox INTERFACE
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+)
+
+target_compile_features(toolbox INTERFACE cxx_std_23)
+
+if(TOOLBOX_ENABLE_PARALLELISM)
+    toolbox_link_parallelism(toolbox)
 endif()
 
 
-# ─── Subdirectories ───────────────────────────────────────────────────────────
-if(TOOLBOX_BUILD_CPP)
-    add_subdirectory(cpp)
+# ─── Testing ───────────────────────────────────────────────────────────────────
+if(TOOLBOX_BUILD_TESTING)
+    enable_testing()
+    if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/test/CMakeLists.txt)
+        include(${CMAKE_CURRENT_SOURCE_DIR}/cmake-tbx/TbxUtilities.cmake)
+        list(APPEND CMAKE_MODULE_PATH ${Catch2_SOURCE_DIR}/extras)
+        include(Catch)
+        add_subdirectory(test)
+    endif()
 endif()
