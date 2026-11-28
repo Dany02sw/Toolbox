@@ -2,7 +2,6 @@ cmake_minimum_required(VERSION 3.25)
 project(Toolbox CXX)
 
 # ─── Options ─────────────────────────────────────────────────────────────────
-option(TOOLBOX_ENABLE_PARALLELISM "Enable MPI/OpenMP support"    OFF)
 option(TOOLBOX_BUILD_TESTING      "Build Toolbox C++ test suite" ${PROJECT_IS_TOP_LEVEL})
 
 # ─── CMake Modules Export ─────────────────────────────────────────────────────
@@ -13,12 +12,14 @@ if(NOT PROJECT_IS_TOP_LEVEL)
 else()
     include(CommonSettings)
     include(CompilerFlags)
-    include(Utilities)
     include(Parallelism)
+    include(Utilities)
+    include(SubdirectoriesUtilities)
+    include(ExecutablesUtilities)
     toolbox_setup_project()
 endif()
 
-# ─── Dependencies ──────────────────────────────────────────────────────────────
+# ─── CPM bootstrap ──────────────────────────────────────────────────────────
 if(NOT DEFINED CPM_SOURCE_CACHE)
     set(
         CPM_SOURCE_CACHE "${CMAKE_SOURCE_DIR}/lib" CACHE PATH
@@ -27,30 +28,16 @@ if(NOT DEFINED CPM_SOURCE_CACHE)
 endif()
 
 include(cmake/CPM.cmake)
-include(cmake/Dependencies.cmake)
 
 
 # ─── Core Library ─────────────────────────────────────────────────────────────
-add_library(toolbox INTERFACE)
-
-target_include_directories(toolbox INTERFACE
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-)
-
+toolbox_add_interface_library(toolbox ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(toolbox INTERFACE cxx_std_23)
-
-if(TOOLBOX_ENABLE_PARALLELISM)
-    toolbox_link_parallelism(toolbox)
-endif()
 
 
 # ─── Testing ───────────────────────────────────────────────────────────────────
 if(TOOLBOX_BUILD_TESTING)
-    enable_testing()
-    if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/test/CMakeLists.txt)
-        include(${CMAKE_CURRENT_SOURCE_DIR}/cmake-tbx/TbxUtilities.cmake)
-        list(APPEND CMAKE_MODULE_PATH ${Catch2_SOURCE_DIR}/extras)
-        include(Catch)
-        add_subdirectory(test)
-    endif()
+    include(${CMAKE_CURRENT_SOURCE_DIR}/cmake-tbx/Dependencies.cmake)
+    include(${CMAKE_CURRENT_SOURCE_DIR}/cmake-tbx/TbxUtilities.cmake)
+    toolbox_enable_tests(test TOOLBOX_BUILD_TESTING)
 endif()

@@ -1,8 +1,4 @@
-# --- Catch2 (testing framework) ------------------------------------------------
-if(TOOLBOX_BUILD_TESTING)
-    CPMAddPackage(
-        NAME Catch2
-        GITHUB_REPOSITORY catchorg/Catch2
-        GIT_TAG v3.7.1
-    )
-endif()
+# Aggregates the dependency-fetch macros under dependencies/. Only defines
+# macros here — nothing is fetched until the consumer calls one explicitly.
+include(dependencies/Catch2)
+include(dependencies/GoogleBenchmark)
