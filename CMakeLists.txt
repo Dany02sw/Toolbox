@@ -29,7 +29,7 @@ else()
 endif()
 
 # ─── CPM bootstrap ──────────────────────────────────────────────────────────
-include(cmake/bootstrap/CpmSourceCache.txt)
+include(cmake/bootstrap/CpmSourceCache.cmake)
 include(cmake/CPM.cmake)
 
 
