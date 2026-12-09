@@ -1,0 +1,21 @@
+cmake_minimum_required(VERSION 3.25)
+project(__PROJECT_NAME__ CXX)
+
+include(cmake/bootstrap/CpmSourceCache.cmake)
+include(cmake/CPM.cmake)
+
+include(cmake/bootstrap/FetchToolbox.cmake)
+
+include(CommonSettings)
+include(CompilerFlags)
+include(Parallelism)
+include(Utilities)
+include(ExecutablesUtilities)
+include(SubdirectoriesUtilities)
+toolbox_setup_project()
+
+# ─── Library ─────────────────────────────────────────────────────────────────
+toolbox_add_project_library(__LIB_NAME__ ${CMAKE_SOURCE_DIR}/include)
+toolbox_link_parallelism(__LIB_NAME__)
+
+toolbox_print_summary()

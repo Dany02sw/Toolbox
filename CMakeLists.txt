@@ -29,13 +29,7 @@ else()
 endif()
 
 # ─── CPM bootstrap ──────────────────────────────────────────────────────────
-if(NOT DEFINED CPM_SOURCE_CACHE)
-    set(
-        CPM_SOURCE_CACHE "${CMAKE_SOURCE_DIR}/lib" CACHE PATH
-        "Directory where CPM caches fetched dependency sources"
-    )
-endif()
-
+include(cmake/bootstrap/CpmSourceCache.txt)
 include(cmake/CPM.cmake)
 
 

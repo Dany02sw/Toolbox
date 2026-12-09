@@ -26,6 +26,15 @@ function(toolbox_add_interface_library target_name include_dir)
 endfunction()
 
 
+# Convenience for downstream projects: declares the project's own header-only
+# library and links it against Toolbox in one call.
+function(toolbox_add_project_library name include_dir)
+    toolbox_add_interface_library(${name} ${include_dir})
+    target_link_libraries(${name} INTERFACE toolbox)
+endfunction()
+
+
+
 # ------------------------------------------------------------------------
 # Cached compile-time toggles: for each (NAME default) pair, declares a
 # per-target cached BOOL option and forwards it as a 0/1 compile definition
