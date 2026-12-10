@@ -8,3 +8,15 @@
 #else
     #define TBX_PRAGMA_OMP(...)
 #endif
+
+
+namespace tbx::parallel {
+
+    // Mirrors the _OPENMP check above, exposed as a usable constant.
+    #ifdef _OPENMP
+        inline constexpr bool kOmpEnabled = true;
+    #else
+        inline constexpr bool kOmpEnabled = false;
+    #endif
+
+} // namespace tbx::parallel
