@@ -1,3 +1,5 @@
+include(detail/TargetScope)
+
 # ─── Options ─────────────────────────────────────────────────────────────────
 option(USE_MPI    "Enable distributed parallelism via OpenMPI"  OFF)
 option(USE_OPENMP "Enable shared-memory parallelism via OpenMP" OFF)
@@ -16,12 +18,7 @@ endif()
 # ─── Link function ────────────────────────────────────────────────────────────
 ## Link MPI/OpenMP into `target` and define the matching USE_* macros.
 function(toolbox_link_parallelism target)
-    get_target_property(target_type ${target} TYPE)
-    if(target_type STREQUAL "INTERFACE_LIBRARY")
-        set(scope INTERFACE)
-    else()
-        set(scope PRIVATE)
-    endif()
+    _toolbox_target_scope(${target} PRIVATE scope)
 
     if(USE_MPI)
         target_link_libraries(${target} ${scope} MPI::MPI_CXX)

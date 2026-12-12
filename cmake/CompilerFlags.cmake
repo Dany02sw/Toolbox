@@ -1,11 +1,8 @@
+include(detail/TargetScope)
+
 ## Apply the shared warning/optimization flags to `target`.
 function(toolbox_target_common_flags target)
-    get_target_property(target_type ${target} TYPE)
-    if(target_type STREQUAL "INTERFACE_LIBRARY")
-        set(scope INTERFACE)
-    else()
-        set(scope PRIVATE)
-    endif()
+    _toolbox_target_scope(${target} PRIVATE scope)
 
     target_compile_options(${target} ${scope} -Wall -Wextra)
 

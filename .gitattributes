@@ -2,4 +2,5 @@
 * text=auto
 
 # Ensure CMake files always use LF line endings
+CMakeLists.txt text eol=lf
 *.cmake text eol=lf
