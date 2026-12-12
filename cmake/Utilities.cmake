@@ -26,13 +26,21 @@ function(toolbox_add_interface_library target_name include_dir)
 endfunction()
 
 
-# Convenience for downstream projects: declares the project's own header-only
-# library and links it against Toolbox in one call.
-function(toolbox_add_project_library name include_dir)
-    toolbox_add_interface_library(${name} ${include_dir})
-    target_link_libraries(${name} INTERFACE toolbox)
+# Link one or more libraries into `target_name` at INTERFACE scope.
+function(toolbox_link_interface target_name)
+    if(ARGN)
+        target_link_libraries(${target_name} INTERFACE ${ARGN})
+    endif()
 endfunction()
 
+
+# Convenience for downstream projects: declares the project's own header-only
+# library and links it against Toolbox in one call, as well as against any
+# other extra library provided.
+function(toolbox_add_project_library name include_dir)
+    toolbox_add_interface_library(${name} ${include_dir})
+    toolbox_link_interface(${name} toolbox ${ARGN})
+endfunction()
 
 
 # ------------------------------------------------------------------------
