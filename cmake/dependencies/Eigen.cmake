@@ -1,3 +1,5 @@
+include_guard(GLOBAL)
+
 macro(toolbox_fetch_eigen)
     CPMAddPackage(
         NAME eigen

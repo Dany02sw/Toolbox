@@ -1,3 +1,5 @@
+include_guard(GLOBAL)
+
 include(detail/AddTarget)
 
 ## Src executable: single source file under <prefix_folder>/src/<src_rel>,

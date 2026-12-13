@@ -1,4 +1,5 @@
 include_guard(GLOBAL)
+
 include(detail/RequirePairs)
 
 ## Shared implementation behind toolbox_add_compile_toggles and
@@ -8,7 +9,7 @@ include(detail/RequirePairs)
 ## at the given `scope`. The two public functions differ only in the cache
 ## variable prefix and the scope, which they compute and pass in.
 ## Not meant to be called directly.
-function(_toolbox_add_compile_toggles context_label target_name definition_prefix cache_var_prefix scope)
+function(_toolbox_add_compile_toggles_core context_label target_name definition_prefix cache_var_prefix scope)
     set(toggle_args ${ARGN})
     list(LENGTH toggle_args n_args)
     if(n_args EQUAL 0)

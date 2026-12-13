@@ -1,23 +1,17 @@
+include_guard(GLOBAL)
+
 include(detail/TargetScope)
+include(detail/ResolveParallelism)
 
 # ─── Options ─────────────────────────────────────────────────────────────────
 option(USE_MPI    "Enable distributed parallelism via OpenMPI"  OFF)
 option(USE_OPENMP "Enable shared-memory parallelism via OpenMP" OFF)
 
-# ─── Dependencies ─────────────────────────────────────────────────────────────
-if(USE_MPI)
-    find_package(MPI REQUIRED COMPONENTS CXX)
-    message(STATUS "MPI enabled — ${MPI_CXX_COMPILER}")
-endif()
-
-if(USE_OPENMP)
-    find_package(OpenMP REQUIRED COMPONENTS CXX)
-    message(STATUS "OpenMP enabled — version ${OpenMP_CXX_VERSION}")
-endif()
 
 # ─── Link function ────────────────────────────────────────────────────────────
 ## Link MPI/OpenMP into `target` and define the matching USE_* macros.
 function(toolbox_link_parallelism target)
+    _toolbox_resolve_parallelism()
     _toolbox_target_scope(${target} PRIVATE scope)
 
     if(USE_MPI)

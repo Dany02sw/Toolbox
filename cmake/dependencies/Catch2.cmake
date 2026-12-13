@@ -1,3 +1,5 @@
+include_guard(GLOBAL)
+
 macro(toolbox_fetch_catch2)
     CPMAddPackage(
         NAME Catch2

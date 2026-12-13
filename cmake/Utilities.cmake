@@ -1,6 +1,7 @@
+include_guard(GLOBAL)
 include(detail/TargetScope)
 include(detail/RequirePairs)
-include(detail/AddCompileToggles)
+include(detail/AddCompileTogglesCore)
 
 # ─── Summary printer ─────────────────────────────────────────────────────────
 ## Prints a STATUS block summarizing the project's build configuration.
@@ -79,7 +80,7 @@ endfunction()
 ## without touching the source to switch it on or off.
 ## Usage: toolbox_add_compile_toggles(<target_name> <definition_prefix> NAME1 default1 [NAME2 default2 ...])
 function(toolbox_add_compile_toggles target_name definition_prefix)
-    _toolbox_add_compile_toggles(
+    _toolbox_add_compile_toggles_core(
         "toolbox_add_compile_toggles(${target_name})"
         "${target_name}" "${definition_prefix}" "${target_name}_" PRIVATE
         ${ARGN}
@@ -96,7 +97,7 @@ endfunction()
 ## Usage: toolbox_add_global_compile_toggles(<target_name> <definition_prefix> NAME1 default1 [...])
 function(toolbox_add_global_compile_toggles target_name definition_prefix)
     _toolbox_target_scope(${target_name} PUBLIC scope)
-    _toolbox_add_compile_toggles(
+    _toolbox_add_compile_toggles_core(
         "toolbox_add_global_compile_toggles(${target_name})"
         "${target_name}" "${definition_prefix}" "${definition_prefix}" "${scope}"
         ${ARGN}

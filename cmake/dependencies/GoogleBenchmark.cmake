@@ -1,3 +1,5 @@
+include_guard(GLOBAL)
+
 macro(toolbox_fetch_google_benchmark)
     CPMAddPackage(
         NAME benchmark

@@ -1,3 +1,5 @@
+include_guard(GLOBAL)
+
 include(detail/AddIfHasCMake)
 
 ## Adds `folder` unconditionally if its CMakeLists.txt exists, or, when

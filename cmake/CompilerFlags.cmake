@@ -1,3 +1,5 @@
+include_guard(GLOBAL)
+
 include(detail/TargetScope)
 
 ## Apply the shared warning/optimization flags to `target`.
