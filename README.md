@@ -17,24 +17,14 @@ to be pinned against; `main` can change shape at any time.
   itself, optionally wire up Toolbox as a dependency, and generate a starting
   `CMakeLists.txt` / `CMakePresets.json`. See each script's own parameters.
 - **`cmake/`** — reusable CMake modules, meant to be `include()`-d by any
-  project that depends on Toolbox via CPM:
-  - `CommonSettings.cmake` — project-wide setup (`toolbox_setup_project`).
-  - `CompilerFlags.cmake` — per-compiler warning/optimization flags.
-  - `Parallelism.cmake` — OpenMP detection and linking
-    (`toolbox_link_parallelism`).
-  - `Dependencies.cmake` (+ `dependencies/`) — CPM-based fetching of
-    third-party dependencies (Catch2, Google Benchmark, ...).
-  - `ExecutablesUtilities.cmake` — helpers for declaring executables/tests.
-  - `SubdirectoriesUtilities.cmake` — helpers for opting subdirectories
-    in/out of the build.
-  - `Utilities.cmake` — misc helpers, including `toolbox_add_interface_library`
-    / `toolbox_add_project_library` for declaring a header-only library and
-    optionally linking it against Toolbox.
-  - `bootstrap/CpmSourceCache.cmake` — the one piece of bootstrap that has
-    to be vendored verbatim into any consuming project, since it runs before
-    Toolbox itself is fetchable.
-  - `presets/shared.json` — shared `CMakePresets.json` fragment, included by
-    downstream projects.
+  project that depends on Toolbox via CPM: project-wide setup, compiler
+  flags, OpenMP/MPI detection and linking, CPM-based third-party dependency
+  fetching, executable/test declaration helpers, and the shared
+  `CMakePresets.json` fragment (`presets/shared.json`). One piece —
+  `bootstrap/CpmSourceCache.cmake` — has to be vendored verbatim into any
+  consuming project, since it runs before Toolbox itself is fetchable.
+  Browse the folder directly for the current file-by-file breakdown; it's
+  deliberately not kept in sync here.
 - **`cmake-tbx/`** — Toolbox's own test-only dependencies/setup; irrelevant
   to consumers.
 - **`include/tbx/`** — the header-only C++ library, organized by topic
@@ -53,7 +43,7 @@ to be pinned against; `main` can change shape at any time.
 CPMAddPackage(
     NAME Toolbox
     GIT_REPOSITORY https://github.com/Dany02sw/Toolbox.git
-    GIT_TAG v0.4.2
+    GIT_TAG v0.5.3
 )
 list(APPEND CMAKE_MODULE_PATH "${Toolbox_SOURCE_DIR}/cmake")
 
@@ -69,7 +59,7 @@ From an empty project directory (after copying in, or cloning, this repo's
 `bootstrap/` folder):
 
 ```powershell
-./bootstrap-new-project.ps1 -ProjectName Mbc -ToolboxTag v0.4.2
+./bootstrap-new-project.ps1 -ProjectName Mbc -ToolboxTag v0.5.3
 ```
 
 This fetches CPM, generates a root `CMakeLists.txt` wired to Toolbox at the
