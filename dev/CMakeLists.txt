@@ -1,0 +1,1 @@
+tbx_add_app(clangd_anchor clangd_anchor.cpp)
